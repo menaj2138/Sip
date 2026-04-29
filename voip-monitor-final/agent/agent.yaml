@@ -1,0 +1,17 @@
+# Configuración del VoIP Capture Agent
+# Copiar a /etc/voip-monitor/agent.yaml en el servidor Asterisk
+
+agent:
+  capture_id: 2001          # ID único de este agente
+  auth_key: "cambia-esto"   # Clave compartida con el colector
+
+collector:
+  host: "10.0.0.50"         # IP del servidor monitor (o localhost si es todo en uno)
+  port: 9060                # Puerto HEP
+
+capture:
+  interface: "eth0"         # Interfaz a snifear (usa 'any' si tienes múltiples)
+  sip_port: 5060            # Puerto SIP de Asterisk
+  rtp_port_range: [10000, 20000]  # Revisa rtp.conf de Asterisk (rtpstart/rtpend)
+  # BPF filter personalizado (opcional, se genera automático si se omite)
+  # bpf_filter: "udp and (port 5060 or portrange 10000-20000)"

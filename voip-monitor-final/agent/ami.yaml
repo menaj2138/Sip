@@ -1,0 +1,12 @@
+# AMI Listener - configuración
+ami:
+  host: "127.0.0.1"
+  port: 5038
+  username: "voipmonitor"
+  secret: "CAMBIAR_POR_SECRET_GENERADO"
+
+# URL donde enviar eventos de hangup (backend monitor)
+backend_url: "http://IP_MONITOR:8000/api/hangup-event"
+
+# Directorio para buffer local (reconexión automática)
+buffer_dir: "/opt/voip-monitor/buffer"

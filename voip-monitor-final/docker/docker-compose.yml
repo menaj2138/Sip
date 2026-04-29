@@ -1,0 +1,51 @@
+version: '3.8'
+
+services:
+  db:
+    image: timescale/timescaledb:latest-pg15
+    environment:
+      POSTGRES_DB: voipmon
+      POSTGRES_USER: voip
+      POSTGRES_PASSWORD: voippass
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+
+  backend:
+    build: ../backend
+    environment:
+      DATABASE_URL: postgresql://voip:voippass@db/voipmon
+      REDIS_URL: redis://redis:6379/0
+      HEP_PORT: 9060
+      HEP_AUTH_KEY: "cambia-esto-en-produccion"
+      ALERT_MOS_MIN: "3.5"
+      ALERT_JITTER_MAX: "50"
+      ALERT_LOSS_MAX: "3.0"
+    ports:
+      - "8000:8000"           # API REST + WS
+      - "9060:9060/udp"       # HEP collector
+    depends_on:
+      - db
+      - redis
+    restart: unless-stopped
+
+  frontend:
+    build: ../frontend
+    environment:
+      VITE_API_BASE: http://localhost:8000
+      VITE_WS_URL: ws://localhost:8000/ws/live
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
+volumes:
+  db_data:
